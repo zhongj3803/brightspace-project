@@ -727,7 +727,7 @@
                 return;
             }
 
-            // Complete Brightspace Survey API payload structure (v1.75+)
+            // Minimal Brightspace Survey API payload (v1.75+) - Testing core fields only
             const surveyData = {
                 Name: title,
                 HasInstantFeedback: false,
@@ -739,29 +739,7 @@
                     },
                     IsDisplayed: true
                 },
-                Submission: {
-                    Html: "Thank you for completing this survey.",
-                    Text: "Thank you for completing this survey."
-                },
-                Footer: {
-                    Text: {
-                        Html: "",
-                        Text: ""
-                    },
-                    IsDisplayed: false
-                },
-                IsActive: true,
-                StartDate: null,
-                EndDate: null,
-                DisplayInCalendar: false,
-                UserResponses: {
-                    AttemptsAllowedTypeId: 0,
-                    NumberOfAttempts: null
-                },
-                CategoryId: null,
-                PreventMovingBackwards: false,
-                Shuffle: false,
-                AllowOnlyUsersWithSpecialAccess: false
+                IsActive: true
             };
 
             // First, validate authentication
@@ -809,7 +787,7 @@
             const title = `Test Survey ${new Date().toLocaleString()}`;
             const description = `Test survey created on ${new Date().toLocaleString()} for API testing. This survey can be safely deleted.`;
 
-            // Complete Brightspace Survey API payload structure (v1.75+)
+            // Minimal Brightspace Survey API payload (v1.75+) - Testing core fields only
             const surveyData = {
                 Name: title,
                 HasInstantFeedback: false,
@@ -821,29 +799,7 @@
                     },
                     IsDisplayed: true
                 },
-                Submission: {
-                    Html: "Thank you for completing this survey.",
-                    Text: "Thank you for completing this survey."
-                },
-                Footer: {
-                    Text: {
-                        Html: "",
-                        Text: ""
-                    },
-                    IsDisplayed: false
-                },
-                IsActive: true,
-                StartDate: null,
-                EndDate: null,
-                DisplayInCalendar: false,
-                UserResponses: {
-                    AttemptsAllowedTypeId: 0,
-                    NumberOfAttempts: null
-                },
-                CategoryId: null,
-                PreventMovingBackwards: false,
-                Shuffle: false,
-                AllowOnlyUsersWithSpecialAccess: false
+                IsActive: true
             };
 
             // First, validate authentication
