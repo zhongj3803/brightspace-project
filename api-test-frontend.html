@@ -583,21 +583,19 @@
             const forumData = {
                 Name: title,
                 Description: {
-                    Content: description || '',
-                    Type: 'Text'
+                    Html: description || '',
+                    Text: description || ''
                 },
-                StartDate: null,
-                EndDate: null,
-                PostStartDate: null,
-                PostEndDate: null,
-                IsHidden: false,
-                IsLocked: false,
                 AllowAnonymous: false,
-                DisplayInCalendar: false,
+                IsLocked: false,
+                IsHidden: false,
                 RequiresApproval: false,
-                AllowKudos: false,
+                MustPostToParticipate: false,
+                RatingsEnabled: false,
+                ShowDescriptionInList: true,
                 SortOrder: null,
-                CategoryId: null
+                StartDate: null,
+                EndDate: null
             };
 
             await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', forumData), 'discussionResponse');
@@ -608,25 +606,23 @@
             const title = `Test Forum ${new Date().toLocaleString()}`;
             const description = `Test discussion forum created on ${new Date().toLocaleString()} for API testing. This forum can be safely deleted.`;
 
-            // Complete structure with all required Brightspace API fields
+            // Fixed structure matching working implementation pattern
             const forumData = {
                 Name: title,
                 Description: {
-                    Content: description,
-                    Type: 'Text'
+                    Html: description,
+                    Text: description
                 },
-                StartDate: null,
-                EndDate: null,
-                PostStartDate: null,
-                PostEndDate: null,
-                IsHidden: false,
-                IsLocked: false,
                 AllowAnonymous: false,
-                DisplayInCalendar: false,
+                IsLocked: false,
+                IsHidden: false,
                 RequiresApproval: false,
-                AllowKudos: false,
+                MustPostToParticipate: false,
+                RatingsEnabled: false,
+                ShowDescriptionInList: true,
                 SortOrder: null,
-                CategoryId: null
+                StartDate: null,
+                EndDate: null
             };
 
             showResponse('discussionResponse', 'Creating test discussion forum for course 540221...', 'success');
@@ -894,24 +890,22 @@
             const newsItemData = {
                 Title: title,
                 Body: {
-                    Content: content,
-                    Type: 'Html'
+                    Html: content,
+                    Text: content.replace(/<[^>]*>/g, '') // Strip HTML tags
                 },
-                StartDate: null,
+                StartDate: new Date().toISOString(),
                 EndDate: null,
                 IsGlobal: false,
                 IsPublished: published,
                 ShowOnlyInCourseOfferings: false,
-                IsImportant: false,
-                IsDraft: false,
-                AttachmentIds: [],
-                DismissableByUsers: true,
-                DisplayAtTop: false,
-                HasAttachments: false
+                IsAuthorInfoShown: true,
+                IsPinned: false,
+                IsStartDateShown: true,
+                SortOrder: null
             };
 
-            // Use special multipart/mixed format for announcements as required by Brightspace
-            await handleApiCall(() => postNewsItemMultipart(courseId, newsItemData), 'announcementResponse');
+            // Use regular JSON POST with correct payload structure
+            await handleApiCall(() => makeApiCall(`/le/1.75/${courseId}/news/`, 'POST', newsItemData), 'announcementResponse');
         }
 
         async function createTestAnnouncement() {
@@ -919,28 +913,26 @@
             const title = `Test Announcement ${new Date().toLocaleString()}`;
             const content = `<p>This is a test announcement created on ${new Date().toLocaleString()}.</p><p><strong>Purpose:</strong> Testing the Brightspace API integration.</p><p><em>This announcement can be safely deleted.</em></p>`;
 
-            // Complete structure with all required Brightspace API fields
+            // Fixed structure matching working implementation pattern
             const newsItemData = {
                 Title: title,
                 Body: {
-                    Content: content,
-                    Type: 'Html'
+                    Html: content,
+                    Text: content.replace(/<[^>]*>/g, '') // Strip HTML tags
                 },
-                StartDate: null,
+                StartDate: new Date().toISOString(),
                 EndDate: null,
                 IsGlobal: false,
                 IsPublished: true,
                 ShowOnlyInCourseOfferings: false,
-                IsImportant: false,
-                IsDraft: false,
-                AttachmentIds: [],
-                DismissableByUsers: true,
-                DisplayAtTop: false,
-                HasAttachments: false
+                IsAuthorInfoShown: true,
+                IsPinned: false,
+                IsStartDateShown: true,
+                SortOrder: null
             };
 
             showResponse('announcementResponse', 'Creating test announcement for course 540221...', 'success');
-            await handleApiCall(() => postNewsItemMultipart(courseId, newsItemData), 'announcementResponse');
+            await handleApiCall(() => makeApiCall(`/le/1.75/${courseId}/news/`, 'POST', newsItemData), 'announcementResponse');
         }
 
         async function postNewsItemMultipart(courseId, newsItemData) {
