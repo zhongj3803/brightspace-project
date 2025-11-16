@@ -583,7 +583,19 @@
                 Description: {
                     Content: description || '',
                     Type: 'Text'
-                }
+                },
+                StartDate: null,
+                EndDate: null,
+                PostStartDate: null,
+                PostEndDate: null,
+                IsHidden: false,
+                IsLocked: false,
+                AllowAnonymous: false,
+                DisplayInCalendar: false,
+                RequiresApproval: false,
+                AllowKudos: false,
+                SortOrder: null,
+                CategoryId: null
             };
 
             await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', forumData), 'discussionResponse');
@@ -594,13 +606,25 @@
             const title = `Test Forum ${new Date().toLocaleString()}`;
             const description = `Test discussion forum created on ${new Date().toLocaleString()} for API testing. This forum can be safely deleted.`;
 
-            // Minimal structure - testing with only required fields
+            // Complete structure with all required Brightspace API fields
             const forumData = {
                 Name: title,
                 Description: {
                     Content: description,
                     Type: 'Text'
-                }
+                },
+                StartDate: null,
+                EndDate: null,
+                PostStartDate: null,
+                PostEndDate: null,
+                IsHidden: false,
+                IsLocked: false,
+                AllowAnonymous: false,
+                DisplayInCalendar: false,
+                RequiresApproval: false,
+                AllowKudos: false,
+                SortOrder: null,
+                CategoryId: null
             };
 
             showResponse('discussionResponse', 'Creating test discussion forum for course 540211...', 'success');
@@ -713,7 +737,13 @@
                 EndDate: null,
                 IsGlobal: false,
                 IsPublished: published,
-                ShowOnlyInCourseOfferings: false
+                ShowOnlyInCourseOfferings: false,
+                IsImportant: false,
+                IsDraft: false,
+                AttachmentIds: [],
+                DismissableByUsers: true,
+                DisplayAtTop: false,
+                HasAttachments: false
             };
 
             // Use special multipart/mixed format for announcements as required by Brightspace
@@ -725,7 +755,7 @@
             const title = `Test Announcement ${new Date().toLocaleString()}`;
             const content = `<p>This is a test announcement created on ${new Date().toLocaleString()}.</p><p><strong>Purpose:</strong> Testing the Brightspace API integration.</p><p><em>This announcement can be safely deleted.</em></p>`;
 
-            // Complete structure with explicit null values for optional fields
+            // Complete structure with all required Brightspace API fields
             const newsItemData = {
                 Title: title,
                 Body: {
@@ -736,7 +766,13 @@
                 EndDate: null,
                 IsGlobal: false,
                 IsPublished: true,
-                ShowOnlyInCourseOfferings: false
+                ShowOnlyInCourseOfferings: false,
+                IsImportant: false,
+                IsDraft: false,
+                AttachmentIds: [],
+                DismissableByUsers: true,
+                DisplayAtTop: false,
+                HasAttachments: false
             };
 
             showResponse('announcementResponse', 'Creating test announcement for course 540211...', 'success');
