@@ -190,6 +190,7 @@
                 <button onclick="createDiscussionForum()">Create Discussion Forum</button>
                 <button onclick="createTestDiscussion()" style="background-color: #28a745;">🚀 Quick Test Forum (Course 540211)</button>
                 <button onclick="createTestDiscussionAlt()" style="background-color: #ffc107; color: #212529;">🔧 Test Alt Format</button>
+                <button onclick="debugDiscussionCreation()" style="background-color: #dc3545; color: white;">🐛 Debug Step-by-Step</button>
                 <div id="discussionResponse" class="response" style="display: none;"></div>
             </div>
         </div>
@@ -672,6 +673,88 @@
                 } catch (error) {
                     if (i === formats.length - 1) {
                         showResponse('discussionResponse', `All formats failed. Last error: ${error.message}`, 'error');
+                    }
+                }
+            }
+        }
+
+        async function debugDiscussionCreation() {
+            const courseId = 540211;
+            const timestamp = new Date().toLocaleString();
+            
+            // Progressive testing - start with absolute minimum and add fields one by one
+            const testPayloads = [
+                // Test 1: Absolute minimum
+                {
+                    name: "Minimal (Name only)",
+                    data: {
+                        Name: `Debug Test 1 ${timestamp}`
+                    }
+                },
+                // Test 2: Add Description as string
+                {
+                    name: "String Description",
+                    data: {
+                        Name: `Debug Test 2 ${timestamp}`,
+                        Description: "Simple string description"
+                    }
+                },
+                // Test 3: Add Description as object
+                {
+                    name: "Object Description",
+                    data: {
+                        Name: `Debug Test 3 ${timestamp}`,
+                        Description: {
+                            Content: "Object-based description",
+                            Type: "Text"
+                        }
+                    }
+                },
+                // Test 4: Add basic boolean fields
+                {
+                    name: "With Basic Booleans",
+                    data: {
+                        Name: `Debug Test 4 ${timestamp}`,
+                        Description: {
+                            Content: "Description with basic fields",
+                            Type: "Text"
+                        },
+                        IsHidden: false,
+                        IsLocked: false
+                    }
+                },
+                // Test 5: Add date fields as null
+                {
+                    name: "With Null Dates",
+                    data: {
+                        Name: `Debug Test 5 ${timestamp}`,
+                        Description: {
+                            Content: "Description with dates",
+                            Type: "Text"
+                        },
+                        IsHidden: false,
+                        IsLocked: false,
+                        StartDate: null,
+                        EndDate: null
+                    }
+                }
+            ];
+
+            for (let i = 0; i < testPayloads.length; i++) {
+                const test = testPayloads[i];
+                showResponse('discussionResponse', `Testing ${test.name}...\nPayload: ${JSON.stringify(test.data, null, 2)}`, 'success');
+                
+                try {
+                    const result = await makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', test.data);
+                    showResponse('discussionResponse', `✅ SUCCESS with ${test.name}!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+                    return; // Stop on first success
+                } catch (error) {
+                    const errorMsg = `❌ ${test.name} failed: ${error.message}`;
+                    if (i === testPayloads.length - 1) {
+                        showResponse('discussionResponse', `All tests failed. Last error:\n${errorMsg}`, 'error');
+                    } else {
+                        showResponse('discussionResponse', `${errorMsg}\n\nTrying next payload...`, 'error');
+                        await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second before next test
                     }
                 }
             }
