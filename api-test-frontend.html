@@ -187,6 +187,16 @@
                     <input type="number" id="discussionCourseId" placeholder="Enter course ID">
                 </div>
                 <button onclick="getDiscussionForums()">Get Discussion Forums</button>
+                
+                <div class="form-group">
+                    <label>Forum Title:</label>
+                    <input type="text" id="forumTitle" placeholder="Enter forum title">
+                </div>
+                <div class="form-group">
+                    <label>Forum Description:</label>
+                    <textarea id="forumDescription" rows="3" placeholder="Enter forum description"></textarea>
+                </div>
+                <button onclick="createDiscussionForum()">Create Discussion Forum</button>
                 <div id="discussionResponse" class="response" style="display: none;"></div>
             </div>
         </div>
@@ -224,6 +234,30 @@
             </div>
             <button onclick="getCourseEnrollments()">Get Course Enrollments</button>
             <div id="enrollmentResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- Announcement Methods -->
+        <div class="section">
+            <h3>Announcement Methods</h3>
+            <div class="form-group">
+                <label>Course ID:</label>
+                <input type="number" id="announcementCourseId" placeholder="Enter course ID">
+            </div>
+            <div class="form-group">
+                <label>Announcement Title:</label>
+                <input type="text" id="announcementTitle" placeholder="Enter announcement title">
+            </div>
+            <div class="form-group">
+                <label>Announcement Content:</label>
+                <textarea id="announcementContent" rows="4" placeholder="Enter announcement content (HTML supported)"></textarea>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="announcementPublished" checked> Published
+                </label>
+            </div>
+            <button onclick="createAnnouncement()">Create Announcement</button>
+            <div id="announcementResponse" class="response" style="display: none;"></div>
         </div>
 
         <!-- Custom API Call -->
@@ -536,6 +570,35 @@
             await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`), 'discussionResponse');
         }
 
+        async function createDiscussionForum() {
+            const courseId = document.getElementById('discussionCourseId').value;
+            const title = document.getElementById('forumTitle').value.trim();
+            const description = document.getElementById('forumDescription').value.trim();
+
+            if (!courseId) {
+                showResponse('discussionResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            if (!title) {
+                showResponse('discussionResponse', 'Please enter a forum title', 'error');
+                return;
+            }
+
+            const forumData = {
+                Name: title,
+                Description: {
+                    Content: description || '',
+                    Type: 'Text'
+                },
+                StartDate: null,
+                EndDate: null,
+                IsHidden: false,
+                IsLocked: false
+            };
+
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', forumData), 'discussionResponse');
+        }
+
         // Quiz Methods
         async function getQuizzes() {
             const courseId = document.getElementById('quizCourseId').value;
@@ -564,6 +627,90 @@
                 return;
             }
             await handleApiCall(() => makeApiCall(`/lp/1.0/${courseId}/enrollments/`), 'enrollmentResponse');
+        }
+
+        // Announcement Methods
+        async function createAnnouncement() {
+            const courseId = document.getElementById('announcementCourseId').value;
+            const title = document.getElementById('announcementTitle').value.trim();
+            const content = document.getElementById('announcementContent').value.trim();
+            const published = document.getElementById('announcementPublished').checked;
+
+            if (!courseId) {
+                showResponse('announcementResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            if (!title) {
+                showResponse('announcementResponse', 'Please enter an announcement title', 'error');
+                return;
+            }
+            if (!content) {
+                showResponse('announcementResponse', 'Please enter announcement content', 'error');
+                return;
+            }
+
+            const newsItemData = {
+                Title: title,
+                Body: {
+                    Content: content,
+                    Type: 'Html'
+                },
+                StartDate: new Date().toISOString(),
+                EndDate: null,
+                IsGlobal: false,
+                IsPublished: published,
+                ShowOnlyInCourseOfferings: true
+            };
+
+            // Use special multipart/mixed format for announcements as required by Brightspace
+            await handleApiCall(() => postNewsItemMultipart(courseId, newsItemData), 'announcementResponse');
+        }
+
+        async function postNewsItemMultipart(courseId, newsItemData) {
+            if (!accessToken) {
+                throw new Error('No access token provided');
+            }
+
+            const boundary = `----NewsItemBoundary${Date.now()}`;
+            
+            // Build multipart/mixed body
+            const parts = [];
+            parts.push(`--${boundary}`);
+            parts.push('Content-Type: application/json');
+            parts.push('');
+            parts.push(JSON.stringify(newsItemData));
+            parts.push(`--${boundary}--`);
+            parts.push('');
+            
+            const body = parts.join('\r\n');
+
+            const response = await fetch(`${getApiBase()}/le/1.75/${courseId}/news/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': `multipart/mixed; boundary=${boundary}`
+                },
+                body: body
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                let errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                try {
+                    const errorJson = JSON.parse(errorText);
+                    if (errorJson.Message) {
+                        errorMsg += `\n${errorJson.Message}`;
+                    }
+                } catch (e) {
+                    if (errorText) {
+                        errorMsg += `\n${errorText}`;
+                    }
+                }
+                throw new Error(errorMsg);
+            }
+            
+            const responseText = await response.text();
+            return responseText ? JSON.parse(responseText) : null;
         }
 
         // Custom API Call
