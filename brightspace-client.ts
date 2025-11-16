@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { PluginContext } from '@majkapp/plugin-kit';
+import type { PluginContext } from './types';
 
 /**
  * Brightspace API Client for MAJK Plugin

@@ -1,0 +1,13 @@
+// Type definitions for missing dependencies
+
+export interface PluginContext {
+  logger: {
+    info(message: string, data?: any): void;
+    warn(message: string, data?: any): void;
+    error(message: string, data?: any): void;
+  };
+  storage: {
+    get(key: string): Promise<any>;
+    set(key: string, value: any): Promise<void>;
+  };
+}
