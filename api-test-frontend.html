@@ -727,7 +727,10 @@
                 return;
             }
 
-            // Complete Brightspace Survey API payload (v1.75+) - All fields explicit with nulls
+            // Strip HTML tags to get plain text for the Text field
+            const stripHtml = (html) => html.replace(/<[^>]*>/g, '');
+            
+            // Complete Brightspace Survey API payload (v1.75+) - Following working pattern
             const surveyData = {
                 Name: title,
                 HasInstantFeedback: false,
@@ -735,7 +738,7 @@
                 Description: {
                     Text: {
                         Html: description || '',
-                        Text: description || ''
+                        Text: stripHtml(description || '')
                     },
                     IsDisplayed: true
                 },
@@ -809,7 +812,10 @@
             const title = `Test Survey ${new Date().toLocaleString()}`;
             const description = `Test survey created on ${new Date().toLocaleString()} for API testing. This survey can be safely deleted.`;
 
-            // Complete Brightspace Survey API payload (v1.75+) - All fields explicit with nulls
+            // Strip HTML tags to get plain text for the Text field
+            const stripHtml = (html) => html.replace(/<[^>]*>/g, '');
+            
+            // Complete Brightspace Survey API payload (v1.75+) - Following working pattern
             const surveyData = {
                 Name: title,
                 HasInstantFeedback: false,
@@ -817,7 +823,7 @@
                 Description: {
                     Text: {
                         Html: description,
-                        Text: description
+                        Text: stripHtml(description)
                     },
                     IsDisplayed: true
                 },
