@@ -191,6 +191,7 @@
                 <button onclick="createTestDiscussion()" style="background-color: #28a745;">🚀 Quick Test Forum (Course 540221)</button>
                 <button onclick="createTestDiscussionAlt()" style="background-color: #ffc107; color: #212529;">🔧 Test Alt Format</button>
                 <button onclick="debugDiscussionCreation()" style="background-color: #dc3545; color: white;">🐛 Debug Step-by-Step</button>
+                <button onclick="inspectDiscussionEndpoint()" style="background-color: #6f42c1; color: white;">🔍 Inspect Endpoint</button>
                 <div id="discussionResponse" class="response" style="display: none;"></div>
             </div>
         </div>
@@ -757,6 +758,34 @@
                         await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second before next test
                     }
                 }
+            }
+        }
+
+        async function inspectDiscussionEndpoint() {
+            const courseId = 540221;
+            
+            showResponse('discussionResponse', 'Inspecting discussion endpoint and permissions...', 'success');
+            
+            // First, let's check if we can GET the discussions endpoint (read-only)
+            try {
+                showResponse('discussionResponse', 'Step 1: Testing GET /discussions/forums/ (read access)...', 'success');
+                const readResult = await makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'GET');
+                showResponse('discussionResponse', `✅ GET Success! Found ${readResult.length || 'unknown'} existing forums.\nResponse: ${JSON.stringify(readResult, null, 2)}`, 'success');
+                
+                // If GET works, let's try a minimal POST
+                showResponse('discussionResponse', 'Step 2: Testing minimal POST payload...', 'success');
+                const minimalPayload = { Name: `Minimal Test ${Date.now()}` };
+                
+                try {
+                    const postResult = await makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', minimalPayload);
+                    showResponse('discussionResponse', `✅ Minimal POST Success!\nResult: ${JSON.stringify(postResult, null, 2)}`, 'success');
+                } catch (postError) {
+                    // Show detailed error information
+                    showResponse('discussionResponse', `❌ POST Failed. Detailed error analysis:\n\nError Type: ${postError.name}\nError Message: ${postError.message}\n\nFull Error Object: ${JSON.stringify(postError, null, 2)}\n\nThis suggests the issue is with POST permissions or payload structure, not endpoint access.`, 'error');
+                }
+                
+            } catch (readError) {
+                showResponse('discussionResponse', `❌ Cannot even read discussions! This suggests:\n1. Course ${courseId} doesn't have discussions enabled\n2. Your token lacks discussion permissions\n3. Course ID is wrong\n\nError: ${readError.message}\n\nTry checking a different course or verify discussions are enabled in Brightspace.`, 'error');
             }
         }
 
