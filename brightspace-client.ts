@@ -62,6 +62,8 @@ export class BrightspaceClient {
    */
   private getScopes(): string {
     return [
+      // Core scope - required for basic API access
+      'core:*:*',
       // Read scopes
       'orgunits:course:read',
       'users:own_profile:read',
