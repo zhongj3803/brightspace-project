@@ -764,24 +764,79 @@
         async function inspectDiscussionEndpoint() {
             const courseId = 540221;
             
-            showResponse('discussionResponse', 'Inspecting discussion endpoint and permissions...', 'success');
+            showResponse('discussionResponse', 'Comprehensive API diagnostics starting...', 'success');
             
-            // First, let's check if we can GET the discussions endpoint (read-only)
+            // Step 1: Test discussions GET
             try {
                 showResponse('discussionResponse', 'Step 1: Testing GET /discussions/forums/ (read access)...', 'success');
                 const readResult = await makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'GET');
-                showResponse('discussionResponse', `✅ GET Success! Found ${readResult.length || 'unknown'} existing forums.\nResponse: ${JSON.stringify(readResult, null, 2)}`, 'success');
+                showResponse('discussionResponse', `✅ Discussions GET Success! Found ${readResult.length || 'unknown'} existing forums.`, 'success');
                 
-                // If GET works, let's try a minimal POST
-                showResponse('discussionResponse', 'Step 2: Testing minimal POST payload...', 'success');
-                const minimalPayload = { Name: `Minimal Test ${Date.now()}` };
+                // Step 2: Test announcements GET (to compare endpoints)
+                showResponse('discussionResponse', 'Step 2: Testing GET /news/ (announcements read access)...', 'success');
+                try {
+                    const newsResult = await makeApiCall(`/le/1.75/${courseId}/news/`, 'GET');
+                    showResponse('discussionResponse', `✅ Announcements GET Success! Found ${newsResult.length || newsResult.Objects?.length || 'unknown'} announcements.`, 'success');
+                } catch (newsGetError) {
+                    showResponse('discussionResponse', `⚠️ Announcements GET failed: ${newsGetError.message}`, 'warning');
+                }
+                
+                // Step 3: Try minimal discussion POST
+                showResponse('discussionResponse', 'Step 3: Testing minimal discussion POST...', 'success');
+                const discussionPayload = { Name: `Test Discussion ${Date.now()}` };
                 
                 try {
-                    const postResult = await makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', minimalPayload);
-                    showResponse('discussionResponse', `✅ Minimal POST Success!\nResult: ${JSON.stringify(postResult, null, 2)}`, 'success');
-                } catch (postError) {
-                    // Show detailed error information
-                    showResponse('discussionResponse', `❌ POST Failed. Detailed error analysis:\n\nError Type: ${postError.name}\nError Message: ${postError.message}\n\nFull Error Object: ${JSON.stringify(postError, null, 2)}\n\nThis suggests the issue is with POST permissions or payload structure, not endpoint access.`, 'error');
+                    const postResult = await makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', discussionPayload);
+                    showResponse('discussionResponse', `✅ Discussion POST Success!\nResult: ${JSON.stringify(postResult, null, 2)}`, 'success');
+                } catch (discussionError) {
+                    showResponse('discussionResponse', `❌ Discussion POST Failed.\nError: ${discussionError.message}`, 'error');
+                    
+                    // Step 4: Try announcement POST to compare
+                    showResponse('discussionResponse', 'Step 4: Testing announcement POST (to compare with discussion)...', 'success');
+                    const announcementPayload = {
+                        Title: `Test Announcement ${Date.now()}`,
+                        Body: {
+                            Content: "This is a test announcement to compare with discussion API",
+                            Type: "Html"
+                        },
+                        StartDate: new Date().toISOString(),
+                        EndDate: null,
+                        IsGlobal: false,
+                        IsPublished: true,
+                        ShowOnlyInCourseOfferings: false
+                    };
+                    
+                    try {
+                        // Use multipart/mixed format like the original client
+                        const boundary = `----TestBoundary${Date.now()}`;
+                        const parts = [];
+                        parts.push(`--${boundary}`);
+                        parts.push('Content-Type: application/json');
+                        parts.push('');
+                        parts.push(JSON.stringify(announcementPayload));
+                        parts.push(`--${boundary}--`);
+                        parts.push('');
+                        const body = parts.join('\r\n');
+                        
+                        const response = await fetch(`https://vanderbilttest.brightspace.com/d2l/api/le/1.75/${courseId}/news/`, {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${accessToken}`,
+                                'Content-Type': `multipart/mixed; boundary=${boundary}`
+                            },
+                            body: body
+                        });
+                        
+                        if (response.ok) {
+                            const announcementResult = await response.json();
+                            showResponse('discussionResponse', `✅ Announcement POST Success! This suggests you have POST permissions but discussions specifically might be disabled.\nResult: ${JSON.stringify(announcementResult, null, 2)}`, 'success');
+                        } else {
+                            const errorText = await response.text();
+                            showResponse('discussionResponse', `❌ Announcement POST also failed (${response.status}): ${errorText}\n\nThis suggests a general POST permission issue, not specific to discussions.`, 'error');
+                        }
+                    } catch (announcementError) {
+                        showResponse('discussionResponse', `❌ Announcement POST error: ${announcementError.message}\n\n📋 DIAGNOSIS:\nBoth discussion and announcement POSTs failed. This indicates:\n1. Your account may not have content creation permissions\n2. The course may have restricted content creation\n3. There may be additional required fields we're missing`, 'error');
+                    }
                 }
                 
             } catch (readError) {
