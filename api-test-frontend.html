@@ -705,44 +705,14 @@
                 return;
             }
 
-            showResponse('surveyResponse', 'Step 1: Testing correct survey endpoint...', 'success');
+            showResponse('surveyResponse', 'Creating survey...', 'success');
             
-            // Test the correct survey endpoint first, then fallbacks
-            const endpoints = [
-                `/le/1.0/${courseId}/surveys/`,  // Correct Brightspace survey API
-                `/le/1.75/${courseId}/surveys/`, // Alternative version
-                `/le/1.0/${courseId}/quizzes/`   // Surveys sometimes implemented as quizzes
-            ];
-            
-            let workingEndpoint = null;
-            
-            // Step 1: Find accessible endpoints with GET
-            for (let i = 0; i < endpoints.length; i++) {
-                try {
-                    showResponse('surveyResponse', `Testing GET access to ${endpoints[i]}...`, 'success');
-                    await makeApiCall(endpoints[i], 'GET');
-                    showResponse('surveyResponse', `✅ ${endpoints[i]} is accessible`, 'success');
-                    workingEndpoint = endpoints[i];
-                    break;
-                } catch (error) {
-                    const statusMatch = error.message.match(/HTTP (\d+)/);
-                    const status = statusMatch ? statusMatch[1] : 'unknown';
-                    showResponse('surveyResponse', `⚠️ ${endpoints[i]} GET failed (${status}): ${error.message}`, 'warning');
-                }
-            }
-            
-            if (!workingEndpoint) {
-                showResponse('surveyResponse', '❌ No accessible endpoints found. Check authentication or try different course.', 'error');
-                return;
-            }
-            
-            // Step 2: Try POST to the working endpoint
-            showResponse('surveyResponse', `Step 2: Attempting survey creation at ${workingEndpoint}...`, 'success');
+            // Use the correct Brightspace survey endpoint directly
             try {
-                const result = await makeApiCall(workingEndpoint, 'POST', surveyData);
-                showResponse('surveyResponse', `✅ Survey created successfully!\nEndpoint: ${workingEndpoint}\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+                const result = await makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData);
+                showResponse('surveyResponse', `✅ Survey created successfully!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
             } catch (error) {
-                showResponse('surveyResponse', `❌ Survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course\n4. Missing required fields in payload`, 'error');
+                showResponse('surveyResponse', `❌ Survey creation failed\nError: ${error.message}\n\nThis likely means:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course`, 'error');
             }
         }
 
@@ -774,44 +744,14 @@
                 return;
             }
 
-            showResponse('surveyResponse', 'Step 1: Testing correct survey endpoint for course 540221...', 'success');
+            showResponse('surveyResponse', 'Creating test survey for course 540221...', 'success');
             
-            // Test the correct survey endpoint first, then fallbacks
-            const endpoints = [
-                `/le/1.0/${courseId}/surveys/`,  // Correct Brightspace survey API
-                `/le/1.75/${courseId}/surveys/`, // Alternative version
-                `/le/1.0/${courseId}/quizzes/`   // Surveys sometimes implemented as quizzes
-            ];
-            
-            let workingEndpoint = null;
-            
-            // Step 1: Find accessible endpoints with GET
-            for (let i = 0; i < endpoints.length; i++) {
-                try {
-                    showResponse('surveyResponse', `Testing GET access to ${endpoints[i]}...`, 'success');
-                    await makeApiCall(endpoints[i], 'GET');
-                    showResponse('surveyResponse', `✅ ${endpoints[i]} is accessible`, 'success');
-                    workingEndpoint = endpoints[i];
-                    break;
-                } catch (error) {
-                    const statusMatch = error.message.match(/HTTP (\d+)/);
-                    const status = statusMatch ? statusMatch[1] : 'unknown';
-                    showResponse('surveyResponse', `⚠️ ${endpoints[i]} GET failed (${status}): ${error.message}`, 'warning');
-                }
-            }
-            
-            if (!workingEndpoint) {
-                showResponse('surveyResponse', '❌ No accessible endpoints found. Check authentication or try different course.', 'error');
-                return;
-            }
-            
-            // Step 2: Try POST to the working endpoint
-            showResponse('surveyResponse', `Step 2: Attempting test survey creation at ${workingEndpoint}...`, 'success');
+            // Use the correct Brightspace survey endpoint directly
             try {
-                const result = await makeApiCall(workingEndpoint, 'POST', surveyData);
-                showResponse('surveyResponse', `✅ Test survey created successfully!\nEndpoint: ${workingEndpoint}\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+                const result = await makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData);
+                showResponse('surveyResponse', `✅ Test survey created successfully!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
             } catch (error) {
-                showResponse('surveyResponse', `❌ Test survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course\n4. Missing required fields in payload`, 'error');
+                showResponse('surveyResponse', `❌ Test survey creation failed\nError: ${error.message}\n\nThis likely means:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course`, 'error');
             }
         }
 
