@@ -114,11 +114,19 @@
         <div class="section">
             <h3>Authentication</h3>
             <div class="form-group">
-                <label>Access Token:</label>
-                <input type="text" id="accessToken" placeholder="Enter your access token">
+                <p>Click the button below to authenticate with Brightspace OAuth:</p>
+                <button onclick="startOAuth()" id="authButton">🔐 Authenticate with Brightspace</button>
+                <button onclick="clearToken()" id="clearButton" style="display: none;">Clear Token</button>
             </div>
-            <button onclick="setToken()">Set Token</button>
-            <button onclick="clearToken()">Clear Token</button>
+            <div class="form-group" id="manualTokenSection" style="display: none;">
+                <label>Manual Token Entry:</label>
+                <input type="text" id="accessToken" placeholder="Enter your access token">
+                <button onclick="setToken()">Set Token</button>
+                <button onclick="toggleManualToken()">Hide Manual Entry</button>
+            </div>
+            <div class="form-group">
+                <button onclick="toggleManualToken()" id="manualToggle">Use Manual Token Entry</button>
+            </div>
             <div id="authResponse" class="response" style="display: none;"></div>
         </div>
 
@@ -247,22 +255,151 @@
         const API_BASE_PROD = 'https://vanderbilt.brightspace.com/d2l/api';
         const API_BASE_TEST = 'https://vanderbilttest.brightspace.com/d2l/api';
         
+        // OAuth Configuration (from brightspace-client.ts)
+        const OAUTH_CONFIG = {
+            clientId: '91b51d49-a0f2-4af8-b3c9-b5fcf5489166',
+            clientSecret: 'yCCvrPER3LT62JGyQyyq7swSHIsa3KlYFsDNb98AmiI',
+            authUrl: 'https://auth.brightspace.com/oauth2/auth',
+            tokenUrl: 'https://auth.brightspace.com/core/connect/token',
+            redirectUri: window.location.origin + window.location.pathname,
+            scopes: [
+                'orgunits:course:read',
+                'users:own_profile:read', 
+                'enrollment:own_enrollment:read',
+                'enrollment:orgunit:read',
+                'content:toc:read',
+                'content:file:read',
+                'content:access:read',
+                'content:completions:read',
+                'discussions:forums:read',
+                'content:file:write',
+                'content:completions:write',
+                'content:topics:manage',
+                'content:modules:manage',
+                'news:newsitems:manage'
+            ].join(' ')
+        };
+        
         let accessToken = localStorage.getItem('brightspace_token') || '';
         
         // Update UI on load
         updateAuthStatus();
+        handleOAuthCallback();
         if (accessToken) {
-            document.getElementById('accessToken').value = accessToken;
+            const tokenInput = document.getElementById('accessToken');
+            if (tokenInput) {
+                tokenInput.value = accessToken;
+            }
         }
 
         function updateAuthStatus() {
             const statusEl = document.getElementById('authStatus');
+            const authButton = document.getElementById('authButton');
+            const clearButton = document.getElementById('clearButton');
+            
             if (accessToken) {
                 statusEl.textContent = 'Authenticated ✓';
                 statusEl.className = 'auth-status authenticated';
+                authButton.style.display = 'none';
+                clearButton.style.display = 'inline-block';
             } else {
                 statusEl.textContent = 'Not Authenticated';
                 statusEl.className = 'auth-status not-authenticated';
+                authButton.style.display = 'inline-block';
+                clearButton.style.display = 'none';
+            }
+        }
+
+        // OAuth Functions
+        function startOAuth() {
+            const state = `majk-${Date.now()}`;
+            localStorage.setItem('oauth_state', state);
+            
+            const params = new URLSearchParams({
+                response_type: 'code',
+                client_id: OAUTH_CONFIG.clientId,
+                redirect_uri: OAUTH_CONFIG.redirectUri,
+                scope: OAUTH_CONFIG.scopes,
+                state: state
+            });
+            
+            const authUrl = `${OAUTH_CONFIG.authUrl}?${params.toString()}`;
+            showResponse('authResponse', 'Redirecting to Brightspace for authentication...', 'success');
+            
+            // Redirect to Brightspace OAuth
+            window.location.href = authUrl;
+        }
+
+        async function handleOAuthCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            const state = urlParams.get('state');
+            const storedState = localStorage.getItem('oauth_state');
+
+            if (code && state === storedState) {
+                showResponse('authResponse', 'Authorization code received, exchanging for token...', 'success');
+                
+                try {
+                    await exchangeCodeForToken(code);
+                    
+                    // Clean up URL
+                    const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
+                    window.history.replaceState({}, document.title, cleanUrl);
+                    localStorage.removeItem('oauth_state');
+                    
+                } catch (error) {
+                    showResponse('authResponse', `Authentication failed: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function exchangeCodeForToken(authorizationCode) {
+            try {
+                const response = await fetch(OAUTH_CONFIG.tokenUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: new URLSearchParams({
+                        grant_type: 'authorization_code',
+                        client_id: OAUTH_CONFIG.clientId,
+                        client_secret: OAUTH_CONFIG.clientSecret,
+                        redirect_uri: OAUTH_CONFIG.redirectUri,
+                        code: authorizationCode
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Token exchange failed: ${response.status} ${errorText}`);
+                }
+
+                const tokenData = await response.json();
+                accessToken = tokenData.access_token;
+                
+                // Store tokens
+                localStorage.setItem('brightspace_token', accessToken);
+                localStorage.setItem('brightspace_refresh_token', tokenData.refresh_token);
+                localStorage.setItem('brightspace_token_expiry', Date.now() + (tokenData.expires_in * 1000));
+
+                showResponse('authResponse', 'Authentication successful! You can now make API calls.', 'success');
+                updateAuthStatus();
+                
+            } catch (error) {
+                throw new Error(`OAuth token exchange failed: ${error.message}`);
+            }
+        }
+
+        function toggleManualToken() {
+            const manualSection = document.getElementById('manualTokenSection');
+            const toggleButton = document.getElementById('manualToggle');
+            
+            if (manualSection.style.display === 'none') {
+                manualSection.style.display = 'block';
+                toggleButton.textContent = 'Hide Manual Token Entry';
+            } else {
+                manualSection.style.display = 'none';
+                toggleButton.textContent = 'Use Manual Token Entry';
             }
         }
 
@@ -280,7 +417,12 @@
         function clearToken() {
             accessToken = '';
             localStorage.removeItem('brightspace_token');
-            document.getElementById('accessToken').value = '';
+            localStorage.removeItem('brightspace_refresh_token');
+            localStorage.removeItem('brightspace_token_expiry');
+            const tokenInput = document.getElementById('accessToken');
+            if (tokenInput) {
+                tokenInput.value = '';
+            }
             showResponse('authResponse', 'Token cleared', 'success');
             updateAuthStatus();
         }
