@@ -130,15 +130,6 @@
             <div id="authResponse" class="response" style="display: none;"></div>
         </div>
 
-        <!-- API Configuration -->
-        <div class="section">
-            <h3>API Configuration</h3>
-            <div class="form-group">
-                <label>
-                    <input type="checkbox" id="useTestApi"> Use Test API (vanderbilttest.brightspace.com)
-                </label>
-            </div>
-        </div>
 
         <div class="two-column">
             <!-- User Methods -->
@@ -464,8 +455,7 @@
         }
 
         function getApiBase() {
-            const useTest = document.getElementById('useTestApi').checked;
-            return useTest ? API_BASE_TEST : API_BASE_PROD;
+            return API_BASE_TEST; // Always use test API
         }
 
         async function makeApiCall(endpoint, method = 'GET', data = null) {
