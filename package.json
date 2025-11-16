@@ -12,10 +12,16 @@
     "axios": "^1.6.0"
   },
   "devDependencies": {
+    "@types/axios": "^0.9.36",
     "@types/node": "^20.0.0",
     "typescript": "^5.0.0"
   },
-  "keywords": ["brightspace", "api", "testing", "typescript"],
+  "keywords": [
+    "brightspace",
+    "api",
+    "testing",
+    "typescript"
+  ],
   "author": "Claude Code",
   "license": "MIT"
 }
