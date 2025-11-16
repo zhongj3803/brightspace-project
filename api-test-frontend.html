@@ -591,7 +591,11 @@
                 Description: {
                     Content: description || '',
                     Type: 'Text'
-                }
+                },
+                StartDate: null,
+                EndDate: null,
+                IsHidden: false,
+                IsLocked: false
             };
 
             await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', forumData), 'discussionResponse');
@@ -602,13 +606,17 @@
             const title = `Test Forum ${new Date().toLocaleString()}`;
             const description = `Test discussion forum created on ${new Date().toLocaleString()} for API testing. This forum can be safely deleted.`;
 
-            // Simplified structure based on Brightspace API requirements
+            // Complete structure with explicit null values for optional fields
             const forumData = {
                 Name: title,
                 Description: {
                     Content: description,
                     Type: 'Text'
-                }
+                },
+                StartDate: null,
+                EndDate: null,
+                IsHidden: false,
+                IsLocked: false
             };
 
             showResponse('discussionResponse', 'Creating test discussion forum for course 540211...', 'success');
@@ -670,7 +678,12 @@
                 Body: {
                     Content: content,
                     Type: 'Html'
-                }
+                },
+                StartDate: null,
+                EndDate: null,
+                IsGlobal: false,
+                IsPublished: published,
+                ShowOnlyInCourseOfferings: false
             };
 
             // Use special multipart/mixed format for announcements as required by Brightspace
@@ -682,13 +695,18 @@
             const title = `Test Announcement ${new Date().toLocaleString()}`;
             const content = `<p>This is a test announcement created on ${new Date().toLocaleString()}.</p><p><strong>Purpose:</strong> Testing the Brightspace API integration.</p><p><em>This announcement can be safely deleted.</em></p>`;
 
-            // Simplified structure matching Brightspace API requirements
+            // Complete structure with explicit null values for optional fields
             const newsItemData = {
                 Title: title,
                 Body: {
                     Content: content,
                     Type: 'Html'
-                }
+                },
+                StartDate: null,
+                EndDate: null,
+                IsGlobal: false,
+                IsPublished: true,
+                ShowOnlyInCourseOfferings: false
             };
 
             showResponse('announcementResponse', 'Creating test announcement for course 540211...', 'success');
