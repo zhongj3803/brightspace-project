@@ -52,6 +52,8 @@ export class BrightspaceClient {
    * - content:topics:manage: Create/modify content topics (readings, videos, links)
    * - content:modules:manage: Create/modify content modules (organizational containers)
    * - news:newsitems:manage: Create/manage announcements
+   * - surveys:surveys:read: Read surveys
+   * - surveys:surveys:create: Create and manage surveys
    *
    * Not authorized:
    * - content:modules:readonly, content:topics:readonly
@@ -79,7 +81,10 @@ export class BrightspaceClient {
       'content:completions:write',
       'content:topics:manage',
       'content:modules:manage',
-      'news:newsitems:manage'
+      'news:newsitems:manage',
+      // Survey scopes
+      'surveys:surveys:read',
+      'surveys:surveys:create'
     ].join(' ');
   }
 
@@ -411,5 +416,42 @@ export class BrightspaceClient {
       this.ctx.logger.error(`News item POST failed`, error.response?.data || error.message);
       throw new Error(`Brightspace API error: ${error.response?.data?.Message || error.message}`);
     }
+  }
+
+  // ========== Survey Methods ==========
+
+  /**
+   * Get surveys in a course
+   */
+  async getSurveys(courseId: number, useTestApi: boolean = false): Promise<any> {
+    return await this.apiCall(`/le/1.0/${courseId}/surveys/`, 'GET', null, useTestApi);
+  }
+
+  /**
+   * Create a survey
+   */
+  async createSurvey(courseId: number, surveyData: any, useTestApi: boolean = false): Promise<any> {
+    return await this.apiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData, useTestApi);
+  }
+
+  /**
+   * Get a specific survey
+   */
+  async getSurvey(courseId: number, surveyId: number, useTestApi: boolean = false): Promise<any> {
+    return await this.apiCall(`/le/1.0/${courseId}/surveys/${surveyId}`, 'GET', null, useTestApi);
+  }
+
+  /**
+   * Update a survey
+   */
+  async updateSurvey(courseId: number, surveyId: number, surveyData: any, useTestApi: boolean = false): Promise<any> {
+    return await this.apiCall(`/le/1.0/${courseId}/surveys/${surveyId}`, 'PUT', surveyData, useTestApi);
+  }
+
+  /**
+   * Delete a survey
+   */
+  async deleteSurvey(courseId: number, surveyId: number, useTestApi: boolean = false): Promise<any> {
+    return await this.apiCall(`/le/1.0/${courseId}/surveys/${surveyId}`, 'DELETE', null, useTestApi);
   }
 }
