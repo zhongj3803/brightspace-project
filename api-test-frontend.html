@@ -682,23 +682,21 @@
                 return;
             }
 
-            // Survey payload structure following Brightspace patterns
+            // Correct Brightspace Survey API payload structure
             const surveyData = {
                 Name: title,
-                Instructions: {
-                    Html: description || '',
-                    Text: description || ''
+                HasInstantFeedback: false,
+                IsAnonymous: false,
+                Description: {
+                    Text: {
+                        Html: description || '',
+                        Text: description || ''
+                    },
+                    IsDisplayed: true
                 },
                 IsActive: true,
-                IsAutoSetGraded: false,
-                IsHidden: false,
-                IsAnonymous: false,
-                CategoryId: null,
                 StartDate: null,
-                EndDate: null,
-                DueDate: null,
-                DisplayInCalendar: false,
-                NotificationEmail: null
+                EndDate: null
             };
 
             // First, validate authentication
@@ -707,14 +705,13 @@
                 return;
             }
 
-            showResponse('surveyResponse', 'Step 1: Testing endpoint accessibility...', 'success');
+            showResponse('surveyResponse', 'Step 1: Testing correct survey endpoint...', 'success');
             
-            // Test endpoints with GET first to see which ones exist
+            // Test the correct survey endpoint first, then fallbacks
             const endpoints = [
-                `/le/1.0/${courseId}/activities/`,
-                `/le/1.0/${courseId}/dropbox/folders/`,
-                `/le/1.0/${courseId}/assignments/`,
-                `/le/1.0/${courseId}/surveys/`
+                `/le/1.0/${courseId}/surveys/`,  // Correct Brightspace survey API
+                `/le/1.75/${courseId}/surveys/`, // Alternative version
+                `/le/1.0/${courseId}/quizzes/`   // Surveys sometimes implemented as quizzes
             ];
             
             let workingEndpoint = null;
@@ -745,7 +742,7 @@
                 const result = await makeApiCall(workingEndpoint, 'POST', surveyData);
                 showResponse('surveyResponse', `✅ Survey created successfully!\nEndpoint: ${workingEndpoint}\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
             } catch (error) {
-                showResponse('surveyResponse', `❌ Survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Survey creation not supported at this endpoint\n2. Missing required fields in payload\n3. Insufficient permissions for survey creation`, 'error');
+                showResponse('surveyResponse', `❌ Survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course\n4. Missing required fields in payload`, 'error');
             }
         }
 
@@ -754,23 +751,21 @@
             const title = `Test Survey ${new Date().toLocaleString()}`;
             const description = `Test survey created on ${new Date().toLocaleString()} for API testing. This survey can be safely deleted.`;
 
-            // Survey payload structure following working patterns
+            // Correct Brightspace Survey API payload structure
             const surveyData = {
                 Name: title,
-                Instructions: {
-                    Html: description,
-                    Text: description
+                HasInstantFeedback: false,
+                IsAnonymous: false,
+                Description: {
+                    Text: {
+                        Html: description,
+                        Text: description
+                    },
+                    IsDisplayed: true
                 },
                 IsActive: true,
-                IsAutoSetGraded: false,
-                IsHidden: false,
-                IsAnonymous: false,
-                CategoryId: null,
                 StartDate: null,
-                EndDate: null,
-                DueDate: null,
-                DisplayInCalendar: false,
-                NotificationEmail: null
+                EndDate: null
             };
 
             // First, validate authentication
@@ -779,14 +774,13 @@
                 return;
             }
 
-            showResponse('surveyResponse', 'Step 1: Testing endpoint accessibility for course 540221...', 'success');
+            showResponse('surveyResponse', 'Step 1: Testing correct survey endpoint for course 540221...', 'success');
             
-            // Test endpoints with GET first to see which ones exist
+            // Test the correct survey endpoint first, then fallbacks
             const endpoints = [
-                `/le/1.0/${courseId}/activities/`,
-                `/le/1.0/${courseId}/dropbox/folders/`,
-                `/le/1.0/${courseId}/assignments/`,
-                `/le/1.0/${courseId}/surveys/`
+                `/le/1.0/${courseId}/surveys/`,  // Correct Brightspace survey API
+                `/le/1.75/${courseId}/surveys/`, // Alternative version
+                `/le/1.0/${courseId}/quizzes/`   // Surveys sometimes implemented as quizzes
             ];
             
             let workingEndpoint = null;
@@ -817,7 +811,7 @@
                 const result = await makeApiCall(workingEndpoint, 'POST', surveyData);
                 showResponse('surveyResponse', `✅ Test survey created successfully!\nEndpoint: ${workingEndpoint}\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
             } catch (error) {
-                showResponse('surveyResponse', `❌ Test survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Survey creation not supported at this endpoint\n2. Missing required fields in payload\n3. Insufficient permissions for survey creation`, 'error');
+                showResponse('surveyResponse', `❌ Test survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course\n4. Missing required fields in payload`, 'error');
             }
         }
 
