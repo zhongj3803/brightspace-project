@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { PluginContext } from './types';
+import type { PluginContext, TokenResponse } from './types';
 
 /**
  * Brightspace API Client for MAJK Plugin
@@ -99,11 +99,7 @@ export class BrightspaceClient {
   /**
    * Exchange authorization code for access token
    */
-  async exchangeCodeForToken(authorizationCode: string): Promise<{
-    access_token: string;
-    refresh_token: string;
-    expires_in: number;
-  }> {
+  async exchangeCodeForToken(authorizationCode: string): Promise<TokenResponse> {
     try {
       this.ctx.logger.info('Token exchange request', {
         tokenUrl: this.tokenUrl,
@@ -126,14 +122,15 @@ export class BrightspaceClient {
         }
       );
 
-      const { access_token, refresh_token, expires_in } = response.data;
+      const tokenData = response.data as TokenResponse;
+      const { access_token, refresh_token, expires_in } = tokenData;
 
       // Store tokens securely in plugin storage
       await this.ctx.storage.set('brightspace_access_token', access_token);
       await this.ctx.storage.set('brightspace_refresh_token', refresh_token);
       await this.ctx.storage.set('brightspace_token_expiry', Date.now() + (expires_in * 1000));
 
-      return response.data;
+      return tokenData;
     } catch (error: any) {
       this.ctx.logger.error('Token exchange failed', {
         error: error.message,
