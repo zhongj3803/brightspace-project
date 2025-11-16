@@ -707,12 +707,35 @@
 
             showResponse('surveyResponse', 'Creating survey...', 'success');
             
-            // Use the correct Brightspace survey endpoint directly
+            // Debug the survey endpoint with detailed error handling
+            const surveyEndpoint = `/le/1.0/${courseId}/surveys/`;
+            
             try {
-                const result = await makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData);
+                showResponse('surveyResponse', `Attempting POST to: ${surveyEndpoint}`, 'success');
+                const result = await makeApiCall(surveyEndpoint, 'POST', surveyData);
                 showResponse('surveyResponse', `✅ Survey created successfully!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
             } catch (error) {
-                showResponse('surveyResponse', `❌ Survey creation failed\nError: ${error.message}\n\nThis likely means:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course`, 'error');
+                // Enhanced error analysis
+                if (error.message === 'Failed to fetch') {
+                    showResponse('surveyResponse', `❌ Network/CORS Error: Failed to fetch\n\nThis suggests:\n1. Survey API endpoint doesn't exist or is blocked\n2. CORS restrictions on survey endpoints\n3. Network connectivity issues\n\nTesting if endpoint exists...`, 'error');
+                    
+                    // Test if the endpoint exists with a GET request
+                    try {
+                        showResponse('surveyResponse', `Testing GET access to survey endpoint...`, 'success');
+                        await makeApiCall(surveyEndpoint, 'GET');
+                        showResponse('surveyResponse', `✅ Survey endpoint exists and is accessible via GET\n❌ But POST is failing - likely missing OAuth scopes or POST not allowed`, 'warning');
+                    } catch (getError) {
+                        if (getError.message.includes('404')) {
+                            showResponse('surveyResponse', `❌ Survey endpoint doesn't exist (404)\n\nSurveys may not be available in this Brightspace instance or may use a different API path.`, 'error');
+                        } else if (getError.message.includes('403')) {
+                            showResponse('surveyResponse', `❌ Survey endpoint access forbidden (403)\n\nMissing OAuth scopes: surveys:surveys:read, surveys:surveys:create`, 'error');
+                        } else {
+                            showResponse('surveyResponse', `❌ Survey endpoint GET also failed: ${getError.message}\n\nSurvey API may not be available in this Brightspace environment.`, 'error');
+                        }
+                    }
+                } else {
+                    showResponse('surveyResponse', `❌ Survey creation failed\nError: ${error.message}\n\nThis likely means:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course`, 'error');
+                }
             }
         }
 
@@ -746,12 +769,35 @@
 
             showResponse('surveyResponse', 'Creating test survey for course 540221...', 'success');
             
-            // Use the correct Brightspace survey endpoint directly
+            // Debug the survey endpoint with detailed error handling
+            const surveyEndpoint = `/le/1.0/${courseId}/surveys/`;
+            
             try {
-                const result = await makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData);
+                showResponse('surveyResponse', `Attempting POST to: ${surveyEndpoint}`, 'success');
+                const result = await makeApiCall(surveyEndpoint, 'POST', surveyData);
                 showResponse('surveyResponse', `✅ Test survey created successfully!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
             } catch (error) {
-                showResponse('surveyResponse', `❌ Test survey creation failed\nError: ${error.message}\n\nThis likely means:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course`, 'error');
+                // Enhanced error analysis
+                if (error.message === 'Failed to fetch') {
+                    showResponse('surveyResponse', `❌ Network/CORS Error: Failed to fetch\n\nThis suggests:\n1. Survey API endpoint doesn't exist or is blocked\n2. CORS restrictions on survey endpoints\n3. Network connectivity issues\n\nTesting if endpoint exists...`, 'error');
+                    
+                    // Test if the endpoint exists with a GET request
+                    try {
+                        showResponse('surveyResponse', `Testing GET access to survey endpoint...`, 'success');
+                        await makeApiCall(surveyEndpoint, 'GET');
+                        showResponse('surveyResponse', `✅ Survey endpoint exists and is accessible via GET\n❌ But POST is failing - likely missing OAuth scopes or POST not allowed`, 'warning');
+                    } catch (getError) {
+                        if (getError.message.includes('404')) {
+                            showResponse('surveyResponse', `❌ Survey endpoint doesn't exist (404)\n\nSurveys may not be available in this Brightspace instance or may use a different API path.`, 'error');
+                        } else if (getError.message.includes('403')) {
+                            showResponse('surveyResponse', `❌ Survey endpoint access forbidden (403)\n\nMissing OAuth scopes: surveys:surveys:read, surveys:surveys:create`, 'error');
+                        } else {
+                            showResponse('surveyResponse', `❌ Survey endpoint GET also failed: ${getError.message}\n\nSurvey API may not be available in this Brightspace environment.`, 'error');
+                        }
+                    }
+                } else {
+                    showResponse('surveyResponse', `❌ Test survey creation failed\nError: ${error.message}\n\nThis likely means:\n1. Missing OAuth scopes (surveys:surveys:read, surveys:surveys:create)\n2. Insufficient permissions for survey creation\n3. Survey creation not enabled for this course`, 'error');
+                }
             }
         }
 
