@@ -701,9 +701,15 @@
                 NotificationEmail: null
             };
 
-            showResponse('surveyResponse', 'Creating survey...', 'success');
+            // First, validate authentication
+            if (!accessToken) {
+                showResponse('surveyResponse', '❌ No access token. Please authenticate first.', 'error');
+                return;
+            }
+
+            showResponse('surveyResponse', 'Step 1: Testing endpoint accessibility...', 'success');
             
-            // Try different possible survey endpoints
+            // Test endpoints with GET first to see which ones exist
             const endpoints = [
                 `/le/1.0/${courseId}/activities/`,
                 `/le/1.0/${courseId}/dropbox/folders/`,
@@ -711,19 +717,35 @@
                 `/le/1.0/${courseId}/surveys/`
             ];
             
+            let workingEndpoint = null;
+            
+            // Step 1: Find accessible endpoints with GET
             for (let i = 0; i < endpoints.length; i++) {
                 try {
-                    showResponse('surveyResponse', `Trying endpoint ${i + 1}/${endpoints.length}: ${endpoints[i]}`, 'success');
-                    const result = await makeApiCall(endpoints[i], 'POST', surveyData);
-                    showResponse('surveyResponse', `✅ Success with ${endpoints[i]}!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
-                    return;
+                    showResponse('surveyResponse', `Testing GET access to ${endpoints[i]}...`, 'success');
+                    await makeApiCall(endpoints[i], 'GET');
+                    showResponse('surveyResponse', `✅ ${endpoints[i]} is accessible`, 'success');
+                    workingEndpoint = endpoints[i];
+                    break;
                 } catch (error) {
-                    if (i === endpoints.length - 1) {
-                        showResponse('surveyResponse', `❌ All endpoints failed. Last error: ${error.message}`, 'error');
-                    } else {
-                        showResponse('surveyResponse', `❌ ${endpoints[i]} failed: ${error.message}\nTrying next endpoint...`, 'warning');
-                    }
+                    const statusMatch = error.message.match(/HTTP (\d+)/);
+                    const status = statusMatch ? statusMatch[1] : 'unknown';
+                    showResponse('surveyResponse', `⚠️ ${endpoints[i]} GET failed (${status}): ${error.message}`, 'warning');
                 }
+            }
+            
+            if (!workingEndpoint) {
+                showResponse('surveyResponse', '❌ No accessible endpoints found. Check authentication or try different course.', 'error');
+                return;
+            }
+            
+            // Step 2: Try POST to the working endpoint
+            showResponse('surveyResponse', `Step 2: Attempting survey creation at ${workingEndpoint}...`, 'success');
+            try {
+                const result = await makeApiCall(workingEndpoint, 'POST', surveyData);
+                showResponse('surveyResponse', `✅ Survey created successfully!\nEndpoint: ${workingEndpoint}\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+            } catch (error) {
+                showResponse('surveyResponse', `❌ Survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Survey creation not supported at this endpoint\n2. Missing required fields in payload\n3. Insufficient permissions for survey creation`, 'error');
             }
         }
 
@@ -751,9 +773,15 @@
                 NotificationEmail: null
             };
 
-            showResponse('surveyResponse', 'Creating test survey for course 540221...', 'success');
+            // First, validate authentication
+            if (!accessToken) {
+                showResponse('surveyResponse', '❌ No access token. Please authenticate first.', 'error');
+                return;
+            }
+
+            showResponse('surveyResponse', 'Step 1: Testing endpoint accessibility for course 540221...', 'success');
             
-            // Try different possible survey endpoints  
+            // Test endpoints with GET first to see which ones exist
             const endpoints = [
                 `/le/1.0/${courseId}/activities/`,
                 `/le/1.0/${courseId}/dropbox/folders/`,
@@ -761,19 +789,35 @@
                 `/le/1.0/${courseId}/surveys/`
             ];
             
+            let workingEndpoint = null;
+            
+            // Step 1: Find accessible endpoints with GET
             for (let i = 0; i < endpoints.length; i++) {
                 try {
-                    showResponse('surveyResponse', `Trying endpoint ${i + 1}/${endpoints.length}: ${endpoints[i]}`, 'success');
-                    const result = await makeApiCall(endpoints[i], 'POST', surveyData);
-                    showResponse('surveyResponse', `✅ Success with ${endpoints[i]}!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
-                    return;
+                    showResponse('surveyResponse', `Testing GET access to ${endpoints[i]}...`, 'success');
+                    await makeApiCall(endpoints[i], 'GET');
+                    showResponse('surveyResponse', `✅ ${endpoints[i]} is accessible`, 'success');
+                    workingEndpoint = endpoints[i];
+                    break;
                 } catch (error) {
-                    if (i === endpoints.length - 1) {
-                        showResponse('surveyResponse', `❌ All endpoints failed. Last error: ${error.message}`, 'error');
-                    } else {
-                        showResponse('surveyResponse', `❌ ${endpoints[i]} failed: ${error.message}\nTrying next endpoint...`, 'warning');
-                    }
+                    const statusMatch = error.message.match(/HTTP (\d+)/);
+                    const status = statusMatch ? statusMatch[1] : 'unknown';
+                    showResponse('surveyResponse', `⚠️ ${endpoints[i]} GET failed (${status}): ${error.message}`, 'warning');
                 }
+            }
+            
+            if (!workingEndpoint) {
+                showResponse('surveyResponse', '❌ No accessible endpoints found. Check authentication or try different course.', 'error');
+                return;
+            }
+            
+            // Step 2: Try POST to the working endpoint
+            showResponse('surveyResponse', `Step 2: Attempting test survey creation at ${workingEndpoint}...`, 'success');
+            try {
+                const result = await makeApiCall(workingEndpoint, 'POST', surveyData);
+                showResponse('surveyResponse', `✅ Test survey created successfully!\nEndpoint: ${workingEndpoint}\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+            } catch (error) {
+                showResponse('surveyResponse', `❌ Test survey creation failed at ${workingEndpoint}\nError: ${error.message}\n\nThis might mean:\n1. Survey creation not supported at this endpoint\n2. Missing required fields in payload\n3. Insufficient permissions for survey creation`, 'error');
             }
         }
 
