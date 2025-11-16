@@ -215,6 +215,26 @@
                 <button onclick="getGradeObjects()">Get Grade Objects</button>
                 <div id="gradeResponse" class="response" style="display: none;"></div>
             </div>
+
+            <!-- Survey Methods -->
+            <div class="section">
+                <h3>Survey Methods</h3>
+                <div class="form-group">
+                    <label>Course ID:</label>
+                    <input type="number" id="surveyCourseId" placeholder="Enter course ID" value="540221">
+                </div>
+                <div class="form-group">
+                    <label>Survey Title:</label>
+                    <input type="text" id="surveyTitle" placeholder="Enter survey title">
+                </div>
+                <div class="form-group">
+                    <label>Survey Description:</label>
+                    <textarea id="surveyDescription" rows="3" placeholder="Enter survey description"></textarea>
+                </div>
+                <button onclick="createSurvey()">Create Survey</button>
+                <button onclick="createTestSurvey()" style="background-color: #28a745;">🚀 Quick Test Survey (Course 540221)</button>
+                <div id="surveyResponse" class="response" style="display: none;"></div>
+            </div>
         </div>
 
         <!-- Enrollment Methods -->
@@ -645,6 +665,72 @@
                 return;
             }
             await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/grades/`), 'gradeResponse');
+        }
+
+        // Survey Methods
+        async function createSurvey() {
+            const courseId = document.getElementById('surveyCourseId').value;
+            const title = document.getElementById('surveyTitle').value.trim();
+            const description = document.getElementById('surveyDescription').value.trim();
+
+            if (!courseId) {
+                showResponse('surveyResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            if (!title) {
+                showResponse('surveyResponse', 'Please enter a survey title', 'error');
+                return;
+            }
+
+            // Survey payload structure following Brightspace patterns
+            const surveyData = {
+                Name: title,
+                Instructions: {
+                    Html: description || '',
+                    Text: description || ''
+                },
+                IsActive: true,
+                IsAutoSetGraded: false,
+                IsHidden: false,
+                IsAnonymous: false,
+                CategoryId: null,
+                StartDate: null,
+                EndDate: null,
+                DueDate: null,
+                DisplayInCalendar: false,
+                NotificationEmail: null
+            };
+
+            showResponse('surveyResponse', 'Creating survey...', 'success');
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData), 'surveyResponse');
+        }
+
+        async function createTestSurvey() {
+            const courseId = 540221;
+            const title = `Test Survey ${new Date().toLocaleString()}`;
+            const description = `Test survey created on ${new Date().toLocaleString()} for API testing. This survey can be safely deleted.`;
+
+            // Survey payload structure following working patterns
+            const surveyData = {
+                Name: title,
+                Instructions: {
+                    Html: description,
+                    Text: description
+                },
+                IsActive: true,
+                IsAutoSetGraded: false,
+                IsHidden: false,
+                IsAnonymous: false,
+                CategoryId: null,
+                StartDate: null,
+                EndDate: null,
+                DueDate: null,
+                DisplayInCalendar: false,
+                NotificationEmail: null
+            };
+
+            showResponse('surveyResponse', 'Creating test survey for course 540221...', 'success');
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData), 'surveyResponse');
         }
 
         // Enrollment Methods
