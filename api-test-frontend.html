@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brightspace API Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .section h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .response {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .response.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .response.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .auth-status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .auth-status.authenticated {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .auth-status.not-authenticated {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Brightspace API Tester</h1>
+        
+        <div id="authStatus" class="auth-status not-authenticated">
+            Not Authenticated
+        </div>
+
+        <!-- Authentication Section -->
+        <div class="section">
+            <h3>Authentication</h3>
+            <div class="form-group">
+                <label>Access Token:</label>
+                <input type="text" id="accessToken" placeholder="Enter your access token">
+            </div>
+            <button onclick="setToken()">Set Token</button>
+            <button onclick="clearToken()">Clear Token</button>
+            <div id="authResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- API Configuration -->
+        <div class="section">
+            <h3>API Configuration</h3>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="useTestApi"> Use Test API (vanderbilttest.brightspace.com)
+                </label>
+            </div>
+        </div>
+
+        <div class="two-column">
+            <!-- User Methods -->
+            <div class="section">
+                <h3>User Methods</h3>
+                <button onclick="getCurrentUser()">Get Current User</button>
+                <div id="userResponse" class="response" style="display: none;"></div>
+            </div>
+
+            <!-- Course Methods -->
+            <div class="section">
+                <h3>Course Methods</h3>
+                <button onclick="getCourses()">Get My Courses</button>
+                <div class="form-group">
+                    <label>Course ID:</label>
+                    <input type="number" id="courseId" placeholder="Enter course ID">
+                </div>
+                <button onclick="getCourse()">Get Course Details</button>
+                <div id="courseResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="two-column">
+            <!-- Content Methods -->
+            <div class="section">
+                <h3>Content Methods</h3>
+                <div class="form-group">
+                    <label>Course ID:</label>
+                    <input type="number" id="contentCourseId" placeholder="Enter course ID">
+                </div>
+                <button onclick="getCourseContent()">Get Course Content</button>
+                
+                <div class="form-group">
+                    <label>Module ID:</label>
+                    <input type="number" id="moduleId" placeholder="Enter module ID">
+                </div>
+                <button onclick="getContentModule()">Get Content Module</button>
+                <div id="contentResponse" class="response" style="display: none;"></div>
+            </div>
+
+            <!-- Discussion Methods -->
+            <div class="section">
+                <h3>Discussion Methods</h3>
+                <div class="form-group">
+                    <label>Course ID:</label>
+                    <input type="number" id="discussionCourseId" placeholder="Enter course ID">
+                </div>
+                <button onclick="getDiscussionForums()">Get Discussion Forums</button>
+                <div id="discussionResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="two-column">
+            <!-- Quiz Methods -->
+            <div class="section">
+                <h3>Quiz Methods</h3>
+                <div class="form-group">
+                    <label>Course ID:</label>
+                    <input type="number" id="quizCourseId" placeholder="Enter course ID">
+                </div>
+                <button onclick="getQuizzes()">Get Quizzes</button>
+                <div id="quizResponse" class="response" style="display: none;"></div>
+            </div>
+
+            <!-- Grade Methods -->
+            <div class="section">
+                <h3>Grade Methods</h3>
+                <div class="form-group">
+                    <label>Course ID:</label>
+                    <input type="number" id="gradeCourseId" placeholder="Enter course ID">
+                </div>
+                <button onclick="getGradeObjects()">Get Grade Objects</button>
+                <div id="gradeResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Enrollment Methods -->
+        <div class="section">
+            <h3>Enrollment Methods</h3>
+            <div class="form-group">
+                <label>Course ID:</label>
+                <input type="number" id="enrollmentCourseId" placeholder="Enter course ID">
+            </div>
+            <button onclick="getCourseEnrollments()">Get Course Enrollments</button>
+            <div id="enrollmentResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- Custom API Call -->
+        <div class="section">
+            <h3>Custom API Call</h3>
+            <div class="form-group">
+                <label>Endpoint:</label>
+                <input type="text" id="customEndpoint" placeholder="/lp/1.0/users/whoami">
+            </div>
+            <div class="form-group">
+                <label>Method:</label>
+                <select id="customMethod">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Request Body (JSON):</label>
+                <textarea id="customBody" rows="4" placeholder='{"key": "value"}'></textarea>
+            </div>
+            <button onclick="makeCustomCall()">Make API Call</button>
+            <div id="customResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_PROD = 'https://vanderbilt.brightspace.com/d2l/api';
+        const API_BASE_TEST = 'https://vanderbilttest.brightspace.com/d2l/api';
+        
+        let accessToken = localStorage.getItem('brightspace_token') || '';
+        
+        // Update UI on load
+        updateAuthStatus();
+        if (accessToken) {
+            document.getElementById('accessToken').value = accessToken;
+        }
+
+        function updateAuthStatus() {
+            const statusEl = document.getElementById('authStatus');
+            if (accessToken) {
+                statusEl.textContent = 'Authenticated ✓';
+                statusEl.className = 'auth-status authenticated';
+            } else {
+                statusEl.textContent = 'Not Authenticated';
+                statusEl.className = 'auth-status not-authenticated';
+            }
+        }
+
+        function setToken() {
+            accessToken = document.getElementById('accessToken').value.trim();
+            if (accessToken) {
+                localStorage.setItem('brightspace_token', accessToken);
+                showResponse('authResponse', 'Token set successfully', 'success');
+            } else {
+                showResponse('authResponse', 'Please enter a valid token', 'error');
+            }
+            updateAuthStatus();
+        }
+
+        function clearToken() {
+            accessToken = '';
+            localStorage.removeItem('brightspace_token');
+            document.getElementById('accessToken').value = '';
+            showResponse('authResponse', 'Token cleared', 'success');
+            updateAuthStatus();
+        }
+
+        function getApiBase() {
+            const useTest = document.getElementById('useTestApi').checked;
+            return useTest ? API_BASE_TEST : API_BASE_PROD;
+        }
+
+        async function makeApiCall(endpoint, method = 'GET', data = null) {
+            if (!accessToken) {
+                throw new Error('No access token provided');
+            }
+
+            const config = {
+                method: method,
+                headers: {
+                    'Authorization': `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (data && (method === 'POST' || method === 'PUT')) {
+                config.body = JSON.stringify(data);
+            }
+
+            const response = await fetch(`${getApiBase()}${endpoint}`, config);
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                let errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                try {
+                    const errorJson = JSON.parse(errorText);
+                    if (errorJson.Message) {
+                        errorMsg += `\n${errorJson.Message}`;
+                    }
+                } catch (e) {
+                    if (errorText) {
+                        errorMsg += `\n${errorText}`;
+                    }
+                }
+                throw new Error(errorMsg);
+            }
+            
+            const responseText = await response.text();
+            return responseText ? JSON.parse(responseText) : null;
+        }
+
+        function showResponse(elementId, content, type = 'success') {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.className = `response ${type}`;
+            el.textContent = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+        }
+
+        async function handleApiCall(apiFunction, responseElementId) {
+            try {
+                const result = await apiFunction();
+                showResponse(responseElementId, result, 'success');
+            } catch (error) {
+                showResponse(responseElementId, `Error: ${error.message}`, 'error');
+            }
+        }
+
+        // User Methods
+        async function getCurrentUser() {
+            await handleApiCall(() => makeApiCall('/lp/1.0/users/whoami'), 'userResponse');
+        }
+
+        // Course Methods
+        async function getCourses() {
+            await handleApiCall(() => makeApiCall('/lp/1.0/enrollments/myenrollments/'), 'courseResponse');
+        }
+
+        async function getCourse() {
+            const courseId = document.getElementById('courseId').value;
+            if (!courseId) {
+                showResponse('courseResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/lp/1.0/courses/${courseId}`), 'courseResponse');
+        }
+
+        // Content Methods
+        async function getCourseContent() {
+            const courseId = document.getElementById('contentCourseId').value;
+            if (!courseId) {
+                showResponse('contentResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/content/`), 'contentResponse');
+        }
+
+        async function getContentModule() {
+            const courseId = document.getElementById('contentCourseId').value;
+            const moduleId = document.getElementById('moduleId').value;
+            if (!courseId || !moduleId) {
+                showResponse('contentResponse', 'Please enter both course ID and module ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/content/modules/${moduleId}`), 'contentResponse');
+        }
+
+        // Discussion Methods
+        async function getDiscussionForums() {
+            const courseId = document.getElementById('discussionCourseId').value;
+            if (!courseId) {
+                showResponse('discussionResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`), 'discussionResponse');
+        }
+
+        // Quiz Methods
+        async function getQuizzes() {
+            const courseId = document.getElementById('quizCourseId').value;
+            if (!courseId) {
+                showResponse('quizResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/quizzes/`), 'quizResponse');
+        }
+
+        // Grade Methods
+        async function getGradeObjects() {
+            const courseId = document.getElementById('gradeCourseId').value;
+            if (!courseId) {
+                showResponse('gradeResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/grades/`), 'gradeResponse');
+        }
+
+        // Enrollment Methods
+        async function getCourseEnrollments() {
+            const courseId = document.getElementById('enrollmentCourseId').value;
+            if (!courseId) {
+                showResponse('enrollmentResponse', 'Please enter a course ID', 'error');
+                return;
+            }
+            await handleApiCall(() => makeApiCall(`/lp/1.0/${courseId}/enrollments/`), 'enrollmentResponse');
+        }
+
+        // Custom API Call
+        async function makeCustomCall() {
+            const endpoint = document.getElementById('customEndpoint').value.trim();
+            const method = document.getElementById('customMethod').value;
+            const bodyText = document.getElementById('customBody').value.trim();
+
+            if (!endpoint) {
+                showResponse('customResponse', 'Please enter an endpoint', 'error');
+                return;
+            }
+
+            let data = null;
+            if (bodyText && (method === 'POST' || method === 'PUT')) {
+                try {
+                    data = JSON.parse(bodyText);
+                } catch (error) {
+                    showResponse('customResponse', 'Invalid JSON in request body', 'error');
+                    return;
+                }
+            }
+
+            await handleApiCall(() => makeApiCall(endpoint, method, data), 'customResponse');
+        }
+    </script>
+</body>
+</html>
