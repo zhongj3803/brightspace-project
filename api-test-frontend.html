@@ -702,7 +702,29 @@
             };
 
             showResponse('surveyResponse', 'Creating survey...', 'success');
-            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData), 'surveyResponse');
+            
+            // Try different possible survey endpoints
+            const endpoints = [
+                `/le/1.0/${courseId}/activities/`,
+                `/le/1.0/${courseId}/dropbox/folders/`,
+                `/le/1.0/${courseId}/assignments/`,
+                `/le/1.0/${courseId}/surveys/`
+            ];
+            
+            for (let i = 0; i < endpoints.length; i++) {
+                try {
+                    showResponse('surveyResponse', `Trying endpoint ${i + 1}/${endpoints.length}: ${endpoints[i]}`, 'success');
+                    const result = await makeApiCall(endpoints[i], 'POST', surveyData);
+                    showResponse('surveyResponse', `✅ Success with ${endpoints[i]}!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+                    return;
+                } catch (error) {
+                    if (i === endpoints.length - 1) {
+                        showResponse('surveyResponse', `❌ All endpoints failed. Last error: ${error.message}`, 'error');
+                    } else {
+                        showResponse('surveyResponse', `❌ ${endpoints[i]} failed: ${error.message}\nTrying next endpoint...`, 'warning');
+                    }
+                }
+            }
         }
 
         async function createTestSurvey() {
@@ -730,7 +752,29 @@
             };
 
             showResponse('surveyResponse', 'Creating test survey for course 540221...', 'success');
-            await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData), 'surveyResponse');
+            
+            // Try different possible survey endpoints  
+            const endpoints = [
+                `/le/1.0/${courseId}/activities/`,
+                `/le/1.0/${courseId}/dropbox/folders/`,
+                `/le/1.0/${courseId}/assignments/`,
+                `/le/1.0/${courseId}/surveys/`
+            ];
+            
+            for (let i = 0; i < endpoints.length; i++) {
+                try {
+                    showResponse('surveyResponse', `Trying endpoint ${i + 1}/${endpoints.length}: ${endpoints[i]}`, 'success');
+                    const result = await makeApiCall(endpoints[i], 'POST', surveyData);
+                    showResponse('surveyResponse', `✅ Success with ${endpoints[i]}!\nResult: ${JSON.stringify(result, null, 2)}`, 'success');
+                    return;
+                } catch (error) {
+                    if (i === endpoints.length - 1) {
+                        showResponse('surveyResponse', `❌ All endpoints failed. Last error: ${error.message}`, 'error');
+                    } else {
+                        showResponse('surveyResponse', `❌ ${endpoints[i]} failed: ${error.message}\nTrying next endpoint...`, 'warning');
+                    }
+                }
+            }
         }
 
         // Enrollment Methods
