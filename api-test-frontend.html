@@ -684,18 +684,30 @@
                 return;
             }
 
-            // Correct Brightspace Survey API payload structure
+            // Correct Brightspace Survey API payload structure (v1.75+)
             const surveyData = {
                 Name: title,
                 HasInstantFeedback: false,
                 IsAnonymous: false,
                 Description: {
-                    Html: description || '',
-                    Text: description || ''
+                    Text: {
+                        Html: description || '',
+                        Text: description || ''
+                    },
+                    IsDisplayed: true
                 },
                 IsActive: true,
                 StartDate: null,
-                EndDate: null
+                EndDate: null,
+                DisplayInCalendar: false,
+                UserResponses: {
+                    AttemptsAllowedTypeId: 1,
+                    NumberOfAttempts: null
+                },
+                CategoryId: null,
+                PreventMovingBackwards: false,
+                Shuffle: false,
+                AllowOnlyUsersWithSpecialAccess: false
             };
 
             // First, validate authentication
@@ -707,7 +719,7 @@
             showResponse('surveyResponse', 'Creating survey...', 'success');
             
             // Debug the survey endpoint with detailed error handling
-            const surveyEndpoint = `/le/1.0/${courseId}/surveys/`;
+            const surveyEndpoint = `/le/1.75/${courseId}/surveys/`;
             
             try {
                 showResponse('surveyResponse', `Attempting POST to: ${surveyEndpoint}`, 'success');
@@ -743,18 +755,30 @@
             const title = `Test Survey ${new Date().toLocaleString()}`;
             const description = `Test survey created on ${new Date().toLocaleString()} for API testing. This survey can be safely deleted.`;
 
-            // Correct Brightspace Survey API payload structure
+            // Correct Brightspace Survey API payload structure (v1.75+)
             const surveyData = {
                 Name: title,
                 HasInstantFeedback: false,
                 IsAnonymous: false,
                 Description: {
-                    Html: description,
-                    Text: description
+                    Text: {
+                        Html: description,
+                        Text: description
+                    },
+                    IsDisplayed: true
                 },
                 IsActive: true,
                 StartDate: null,
-                EndDate: null
+                EndDate: null,
+                DisplayInCalendar: false,
+                UserResponses: {
+                    AttemptsAllowedTypeId: 1,
+                    NumberOfAttempts: null
+                },
+                CategoryId: null,
+                PreventMovingBackwards: false,
+                Shuffle: false,
+                AllowOnlyUsersWithSpecialAccess: false
             };
 
             // First, validate authentication
@@ -766,7 +790,7 @@
             showResponse('surveyResponse', 'Creating test survey for course 540221...', 'success');
             
             // Debug the survey endpoint with detailed error handling
-            const surveyEndpoint = `/le/1.0/${courseId}/surveys/`;
+            const surveyEndpoint = `/le/1.75/${courseId}/surveys/`;
             
             try {
                 showResponse('surveyResponse', `Attempting POST to: ${surveyEndpoint}`, 'success');

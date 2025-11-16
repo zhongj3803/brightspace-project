@@ -421,37 +421,37 @@ export class BrightspaceClient {
   // ========== Survey Methods ==========
 
   /**
-   * Get surveys in a course
+   * Get surveys in a course (Survey API requires v1.75+)
    */
   async getSurveys(courseId: number, useTestApi: boolean = false): Promise<any> {
-    return await this.apiCall(`/le/1.0/${courseId}/surveys/`, 'GET', null, useTestApi);
+    return await this.apiCall(`/le/1.75/${courseId}/surveys/`, 'GET', null, useTestApi);
   }
 
   /**
-   * Create a survey
+   * Create a survey (Survey API requires v1.75+)
    */
   async createSurvey(courseId: number, surveyData: any, useTestApi: boolean = false): Promise<any> {
-    return await this.apiCall(`/le/1.0/${courseId}/surveys/`, 'POST', surveyData, useTestApi);
+    return await this.apiCall(`/le/1.75/${courseId}/surveys/`, 'POST', surveyData, useTestApi);
   }
 
   /**
-   * Get a specific survey
+   * Get a specific survey (Survey API requires v1.75+)
    */
   async getSurvey(courseId: number, surveyId: number, useTestApi: boolean = false): Promise<any> {
-    return await this.apiCall(`/le/1.0/${courseId}/surveys/${surveyId}`, 'GET', null, useTestApi);
+    return await this.apiCall(`/le/1.75/${courseId}/surveys/${surveyId}`, 'GET', null, useTestApi);
   }
 
   /**
-   * Update a survey
+   * Update a survey (Survey API requires v1.75+)
    */
   async updateSurvey(courseId: number, surveyId: number, surveyData: any, useTestApi: boolean = false): Promise<any> {
-    return await this.apiCall(`/le/1.0/${courseId}/surveys/${surveyId}`, 'PUT', surveyData, useTestApi);
+    return await this.apiCall(`/le/1.75/${courseId}/surveys/${surveyId}`, 'PUT', surveyData, useTestApi);
   }
 
   /**
-   * Delete a survey
+   * Delete a survey (Survey API requires v1.75+)
    */
   async deleteSurvey(courseId: number, surveyId: number, useTestApi: boolean = false): Promise<any> {
-    return await this.apiCall(`/le/1.0/${courseId}/surveys/${surveyId}`, 'DELETE', null, useTestApi);
+    return await this.apiCall(`/le/1.75/${courseId}/surveys/${surveyId}`, 'DELETE', null, useTestApi);
   }
 }
