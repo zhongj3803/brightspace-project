@@ -188,7 +188,7 @@
                     <textarea id="forumDescription" rows="3" placeholder="Enter forum description"></textarea>
                 </div>
                 <button onclick="createDiscussionForum()">Create Discussion Forum</button>
-                <button onclick="createTestDiscussion()" style="background-color: #28a745;">🚀 Quick Test Forum (Course 540211)</button>
+                <button onclick="createTestDiscussion()" style="background-color: #28a745;">🚀 Quick Test Forum (Course 540221)</button>
                 <button onclick="createTestDiscussionAlt()" style="background-color: #ffc107; color: #212529;">🔧 Test Alt Format</button>
                 <button onclick="debugDiscussionCreation()" style="background-color: #dc3545; color: white;">🐛 Debug Step-by-Step</button>
                 <div id="discussionResponse" class="response" style="display: none;"></div>
@@ -251,7 +251,7 @@
                 </label>
             </div>
             <button onclick="createAnnouncement()">Create Announcement</button>
-            <button onclick="createTestAnnouncement()" style="background-color: #28a745;">🚀 Quick Test Announcement (Course 540211)</button>
+            <button onclick="createTestAnnouncement()" style="background-color: #28a745;">🚀 Quick Test Announcement (Course 540221)</button>
             <div id="announcementResponse" class="response" style="display: none;"></div>
         </div>
 
@@ -603,7 +603,7 @@
         }
 
         async function createTestDiscussion() {
-            const courseId = 540211;
+            const courseId = 540221;
             const title = `Test Forum ${new Date().toLocaleString()}`;
             const description = `Test discussion forum created on ${new Date().toLocaleString()} for API testing. This forum can be safely deleted.`;
 
@@ -628,12 +628,12 @@
                 CategoryId: null
             };
 
-            showResponse('discussionResponse', 'Creating test discussion forum for course 540211...', 'success');
+            showResponse('discussionResponse', 'Creating test discussion forum for course 540221...', 'success');
             await handleApiCall(() => makeApiCall(`/le/1.0/${courseId}/discussions/forums/`, 'POST', forumData), 'discussionResponse');
         }
 
         async function createTestDiscussionAlt() {
-            const courseId = 540211;
+            const courseId = 540221;
             const title = `Alt Test Forum ${new Date().toLocaleString()}`;
             const description = `Alternative test forum created on ${new Date().toLocaleString()}.`;
 
@@ -679,7 +679,7 @@
         }
 
         async function debugDiscussionCreation() {
-            const courseId = 540211;
+            const courseId = 540221;
             const timestamp = new Date().toLocaleString();
             
             // Progressive testing - start with absolute minimum and add fields one by one
@@ -834,7 +834,7 @@
         }
 
         async function createTestAnnouncement() {
-            const courseId = 540211;
+            const courseId = 540221;
             const title = `Test Announcement ${new Date().toLocaleString()}`;
             const content = `<p>This is a test announcement created on ${new Date().toLocaleString()}.</p><p><strong>Purpose:</strong> Testing the Brightspace API integration.</p><p><em>This announcement can be safely deleted.</em></p>`;
 
@@ -858,7 +858,7 @@
                 HasAttachments: false
             };
 
-            showResponse('announcementResponse', 'Creating test announcement for course 540211...', 'success');
+            showResponse('announcementResponse', 'Creating test announcement for course 540221...', 'success');
             await handleApiCall(() => postNewsItemMultipart(courseId, newsItemData), 'announcementResponse');
         }
 
