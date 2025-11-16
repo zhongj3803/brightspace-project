@@ -232,6 +232,7 @@
                     <textarea id="surveyDescription" rows="3" placeholder="Enter survey description"></textarea>
                 </div>
                 <button onclick="createSurvey()">Create Survey</button>
+                <button onclick="testSurveyEndpoint()" style="background-color: #ffc107; color: black;">🔍 Test Survey Endpoint</button>
                 <button onclick="createTestSurvey()" style="background-color: #28a745;">🚀 Quick Test Survey (Course 540221)</button>
                 <div id="surveyResponse" class="response" style="display: none;"></div>
             </div>
@@ -503,14 +504,29 @@
             if (!response.ok) {
                 const errorText = await response.text();
                 let errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+                
+                // Enhanced error details for debugging
+                console.log('Full error response:', {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: Object.fromEntries(response.headers.entries()),
+                    body: errorText
+                });
+                
                 try {
                     const errorJson = JSON.parse(errorText);
                     if (errorJson.Message) {
-                        errorMsg += `\n${errorJson.Message}`;
+                        errorMsg += `\nMessage: ${errorJson.Message}`;
+                    }
+                    if (errorJson.Details) {
+                        errorMsg += `\nDetails: ${errorJson.Details}`;
+                    }
+                    if (errorJson.ValidationErrors) {
+                        errorMsg += `\nValidation Errors: ${JSON.stringify(errorJson.ValidationErrors, null, 2)}`;
                     }
                 } catch (e) {
                     if (errorText) {
-                        errorMsg += `\n${errorText}`;
+                        errorMsg += `\nResponse: ${errorText}`;
                     }
                 }
                 throw new Error(errorMsg);
@@ -670,6 +686,33 @@
         }
 
         // Survey Methods
+        async function testSurveyEndpoint() {
+            const courseId = 540221;
+            const surveyEndpoint = `/le/1.75/${courseId}/surveys/`;
+            
+            if (!accessToken) {
+                showResponse('surveyResponse', '❌ No access token. Please authenticate first.', 'error');
+                return;
+            }
+
+            showResponse('surveyResponse', `🔍 Testing survey endpoint accessibility...\nEndpoint: ${surveyEndpoint}`, 'success');
+            
+            try {
+                // Test GET request to see if endpoint exists and is accessible
+                console.log('Testing survey endpoint:', `${getApiBase()}${surveyEndpoint}`);
+                const result = await makeApiCall(surveyEndpoint, 'GET');
+                showResponse('surveyResponse', `✅ Survey endpoint is accessible!\nResponse: ${JSON.stringify(result, null, 2)}`, 'success');
+            } catch (error) {
+                if (error.message.includes('404')) {
+                    showResponse('surveyResponse', `❌ Survey endpoint not found (404)\n\nThe survey API may not be available in this Brightspace environment or may use a different path.`, 'error');
+                } else if (error.message.includes('403')) {
+                    showResponse('surveyResponse', `❌ Survey endpoint access forbidden (403)\n\nMissing OAuth scopes for survey access. Make sure to re-authenticate with the updated scopes.`, 'error');
+                } else {
+                    showResponse('surveyResponse', `❌ Survey endpoint test failed\nError: ${error.message}\n\nFull error details have been logged to browser console.`, 'error');
+                }
+            }
+        }
+
         async function createSurvey() {
             const courseId = document.getElementById('surveyCourseId').value;
             const title = document.getElementById('surveyTitle').value.trim();
